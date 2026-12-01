@@ -1,0 +1,122 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.2.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'org.openapi.generator' version '7.28.0' //AGREGADO
+}
+
+group = 'com.packt.modern.api'
+version = '0.0.1-SNAPSHOT'
+
+repositories {
+	mavenCentral()
+}
+
+// OpenAPI Generator configuration
+// FUNCION: Ubicación de la especificación OpenAPI
+def apiYaml = "$rootDir/src/main/resources/api/openapi.yaml"
+
+// FUNCION: Ubicación de las opciones del generador
+def configJson = "$rootDir/src/main/resources/api/config.json"
+
+// FUNCION: Excluir archivos de la generación
+def ignoreFile = "$rootDir/src/main/resources/api/.openapi-generator-ignore"
+
+// FUNCION: Definir dónde se genera el código
+def generatedOutput = layout.buildDirectory.dir("generated/eStore")
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+openApiGenerate {
+	generatorName = 'spring'
+
+	inputSpec = apiYaml
+	outputDir = generatedOutput.get().asFile.path
+	configFile = configJson
+
+	// Preserve the original type and import mappings
+	typeMappings = [
+			'URI': 'URI'
+	]
+
+	importMappings = [
+			'URI': 'java.net.URI'
+	]
+
+	// Ignore file
+	ignoreFileOverride = ignoreFile
+
+	// Generate APIs, models and ApiUtil.java
+	globalProperties.set([
+			apis: '',
+			models: '',
+			supportingFiles: 'ApiUtil.java'
+	])
+
+	// Spring Boot 4 compatibility
+	configOptions = [
+			useSpringBoot4: 'true'
+	]
+
+}
+
+// Configuración de validación
+openApiValidate {
+	inputSpec = apiYaml
+}
+
+// Dependencia entre tareas
+tasks.named('openApiGenerate') {
+	dependsOn tasks.named('openApiValidate')
+}
+
+// Generate code before compiling and processing resources
+tasks.named('compileJava') {
+	dependsOn tasks.named('openApiGenerate')
+}
+
+tasks.named('processResources') {
+	dependsOn tasks.named('openApiGenerate')
+}
+
+// Include generated Java and resources
+sourceSets {
+	main {
+		java {
+			srcDir generatedOutput.get().dir("src/main/java")
+		}
+		resources {
+			srcDir generatedOutput.get().dir("src/main/resources")
+		}
+	}
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// Swagger 3 annotations
+	implementation 'io.swagger.core.v3:swagger-annotations:2.2.30'
+
+	// Validation
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// Jackson nullable
+	implementation 'org.openapitools:jackson-databind-nullable:0.2.3'
+
+	// XML
+	implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
+
+	// HATEOAS
+	implementation 'org.springframework.boot:spring-boot-starter-hateoas'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
