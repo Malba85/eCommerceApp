@@ -100,21 +100,24 @@ dependencies {
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
 	// Swagger 3 annotations
 	implementation 'io.swagger.core.v3:swagger-annotations:2.2.30'
-
 	// Validation
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
-
 	// Jackson nullable
 	implementation 'org.openapitools:jackson-databind-nullable:0.2.3'
-
 	// XML
 	implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
-
 	// HATEOAS
 	implementation 'org.springframework.boot:spring-boot-starter-hateoas'
+
+	// Database
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+
+	// H2 Console
+	runtimeOnly 'com.h2database:h2'
+	runtimeOnly 'org.springframework.boot:spring-boot-h2console'
 }
 
 tasks.named('test') {
